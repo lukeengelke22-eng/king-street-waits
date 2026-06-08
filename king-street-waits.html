@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>King Street Waits — Charleston, SC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #FAF8F4;
+    --surface: #FFFFFF;
+    --surface2: #F3F0EB;
+    --border: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1A1612;
+    --text-muted: #6B6560;
+    --text-faint: #9E9892;
+    --green: #1D7A58;
+    --green-bg: #E4F4ED;
+    --amber: #9B6800;
+    --amber-bg: #FDF3DC;
+    --red: #C0392B;
+    --red-bg: #FDECEA;
+    --accent: #B8860B;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--text);
+    color: #FAF8F4;
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(255,255,255,0.02) 40px,
+      rgba(255,255,255,0.02) 41px
+    );
+  }
+  .header-inner { position: relative; z-index: 1; }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: rgba(250,248,244,0.65);
+    margin-top: 0.5rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .live-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: rgba(250,248,244,0.8);
+    margin-top: 1rem;
+    letter-spacing: 0.03em;
+  }
+  .live-dot::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade80;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ── FILTERS ── */
+  .filters-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .filters {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .search-wrap { position: relative; flex: 1; min-width: 200px; }
+  .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-faint); pointer-events: none; }
+  input[type=text] {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.875rem;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type=text]:focus { border-color: var(--accent); }
+  select {
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.875rem;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+    min-width: 145px;
+  }
+  .wait-slider-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .slider-label { font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; }
+  .slider-val { font-size: 0.85rem; font-weight: 500; min-width: 90px; }
+  input[type=range] {
+    flex: 1;
+    min-width: 140px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 4px;
+  }
+  .quick-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .qpill {
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.12s;
+  }
+  .qpill:hover { background: var(--surface2); }
+  .qpill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  /* ── RESULTS BAR ── */
+  .results-bar {
+    max-width: 1100px;
+    margin: 1.5rem auto 1rem;
+    padding: 0 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .results-count { font-size: 0.82rem; color: var(--text-muted); }
+  .sort-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-muted); }
+
+  /* ── GRID ── */
+  .grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.5rem 4rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    transition: box-shadow 0.2s, transform 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.09); transform: translateY(-2px); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .card-info { flex: 1; min-width: 0; }
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .card-sub { font-size: 0.78rem; color: var(--text-faint); margin-top: 3px; }
+  .card-meta { display: flex; align-items: center; gap: 8px; margin-top: 7px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .pill-red { background: var(--red-bg); color: var(--red); }
+  .pill-gray { background: var(--surface2); color: var(--text-muted); }
+  .pill-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .rating { font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; gap: 3px; }
+  .rating .star { color: var(--accent); }
+  .price-badge { font-size: 0.75rem; color: var(--text-faint); letter-spacing: 1px; }
+
+  .wait-badge { text-align: right; flex-shrink: 0; }
+  .wait-num { font-size: 1.9rem; font-weight: 500; line-height: 1; }
+  .wait-num .unit { font-size: 0.85rem; font-weight: 400; }
+  .wait-sub { font-size: 0.68rem; color: var(--text-faint); margin-top: 2px; }
+  .wait-green { color: var(--green); }
+  .wait-amber { color: var(--amber); }
+  .wait-red { color: var(--red); }
+  .wait-none { color: var(--text-faint); font-size: 1.4rem !important; }
+
+  .wait-bar { height: 3px; background: var(--border); border-radius: 2px; margin: 10px 0 8px; overflow: hidden; }
+  .wait-bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 9px;
+    margin-top: 4px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .report-info { font-size: 0.72rem; color: var(--text-faint); display: flex; align-items: center; gap: 5px; }
+  .fresh-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .fresh-dot-green { background: var(--green); }
+  .fresh-dot-none { background: var(--border-strong); }
+
+  .card-actions { display: flex; align-items: center; gap: 7px; }
+  .btn-website {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: all 0.12s;
+    cursor: pointer;
+  }
+  .btn-website:hover { background: var(--surface2); color: var(--text); }
+  .btn-website svg { width: 11px; height: 11px; }
+  .btn-report {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--text);
+    background: var(--text);
+    color: var(--bg);
+    font-family: inherit;
+    font-size: 0.73rem;
+    cursor: pointer;
+    transition: opacity 0.12s;
+  }
+  .btn-report:hover { opacity: 0.8; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    width: 100%;
+    max-width: 420px;
+    animation: fadeUp 0.2s ease;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+  .modal h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+  .modal-sub { font-size: 0.82rem; color: var(--text-muted); margin: 5px 0 1.25rem; }
+  .wait-opts {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 7px;
+    margin-bottom: 1.25rem;
+  }
+  .wait-opt {
+    padding: 10px 5px;
+    text-align: center;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.78rem;
+    color: var(--text);
+    transition: all 0.12s;
+  }
+  .wait-opt strong { display: block; font-size: 0.95rem; font-weight: 500; margin-bottom: 1px; }
+  .wait-opt:hover { background: var(--surface2); }
+  .wait-opt.selected { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn-cancel {
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .btn-submit {
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--text);
+    color: var(--bg);
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  /* ── EMPTY ── */
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 1rem;
+    color: var(--text-muted);
+  }
+  .empty svg { width: 40px; height: 40px; opacity: 0.3; margin-bottom: 1rem; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 9999;
+    max-width: 300px;
+  }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-faint);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 2rem 1rem 1.75rem; }
+    .filters { padding: 0.75rem 1rem; }
+    .grid { padding: 0 1rem 3rem; }
+    .results-bar { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>King Street <span>Waits</span></h1>
+    <p>Charleston, South Carolina</p>
+    <div class="live-dot">Crowdsourced · Updates every 30 min</div>
+  </div>
+</header>
+
+<div class="filters-wrap">
+  <div class="filters">
+    <div class="filter-row">
+      <div class="search-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="srch" placeholder="Search restaurants or cuisine…" oninput="render()" />
+      </div>
+      <select id="cuis" onchange="render()">
+        <option value="">All cuisines</option>
+        <option>American</option>
+        <option>Southern</option>
+        <option>Italian</option>
+        <option>Seafood</option>
+        <option>French</option>
+        <option>Bar &amp; Grill</option>
+        <option>Wine Bar</option>
+        <option>Cocktail Bar</option>
+      </select>
+    </div>
+    <div class="wait-slider-row">
+      <span class="slider-label">Max wait:</span>
+      <input type="range" id="maxWait" min="0" max="120" value="120" step="5" oninput="onSlider()" />
+      <span class="slider-val" id="sliderVal">Any length</span>
+    </div>
+    <div class="quick-pills">
+      <button class="qpill active" onclick="setQuick(120,this)">Any</button>
+      <button class="qpill" onclick="setQuick(0,this)">No wait</button>
+      <button class="qpill" onclick="setQuick(15,this)">Under 15 min</button>
+      <button class="qpill" onclick="setQuick(30,this)">Under 30 min</button>
+      <button class="qpill" onclick="setQuick(45,this)">Under 45 min</button>
+    </div>
+  </div>
+</div>
+
+<div class="results-bar">
+  <span class="results-count" id="resCount">20 restaurants</span>
+  <div class="sort-wrap">
+    Sort:
+    <select id="sortBy" onchange="render()">
+      <option value="name">A – Z</option>
+      <option value="wait_asc">Shortest wait</option>
+      <option value="wait_desc">Longest wait</option>
+      <option value="rating">Top rated</option>
+    </select>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  Wait times are self-reported by diners and expire after 30 minutes &nbsp;·&nbsp; King Street, Charleston SC &nbsp;·&nbsp; Data is crowdsourced and not guaranteed
+</footer>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeBg(event)">
+  <div class="modal" id="modalBox" onclick="event.stopPropagation()"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RESTAURANTS = [
+  { id:1,  name:"Virginia's on King",         address:"412 King St",      cuisine:"Southern",      rating:4.3, rc:2035, price:2, website:"https://virginiasonking.holycityhospitality.com/" },
+  { id:2,  name:"Prohibition",                address:"547 King St",      cuisine:"Bar & Grill",   rating:4.4, rc:2827, price:2, website:"https://www.prohibitioncharleston.com/" },
+  { id:3,  name:"Millers All Day",            address:"120 King St",      cuisine:"American",      rating:4.7, rc:3907, price:2, website:"https://millersallday.com/" },
+  { id:4,  name:"Little Jack's Tavern",       address:"710 King St",      cuisine:"American",      rating:4.4, rc:1290, price:2, website:"https://littlejackstavern.com/" },
+  { id:5,  name:"The Ordinary",               address:"544 King St",      cuisine:"Seafood",       rating:4.6, rc:1490, price:3, website:"https://eattheordinary.com/" },
+  { id:6,  name:"Leon's Oyster Shop",         address:"698 King St",      cuisine:"Seafood",       rating:4.5, rc:3267, price:2, website:"https://leonsoystershop.com/" },
+  { id:7,  name:"Legami",                     address:"492 King St",      cuisine:"Italian",       rating:4.6, rc:496,  price:3, website:"https://www.legamicharleston.com/" },
+  { id:8,  name:"Poogan's Porch",             address:"72 Queen St",      cuisine:"Southern",      rating:4.3, rc:6460, price:2, website:"https://www.poogansporch.com/" },
+  { id:9,  name:"Indaco",                     address:"526 King St",      cuisine:"Italian",       rating:4.6, rc:1527, price:2, website:"https://indacocharleston.com/" },
+  { id:10, name:"Iron Rose",                  address:"115 Meeting St",   cuisine:"American",      rating:4.8, rc:2506, price:2, website:"https://www.mills-house.com/dining/iron-rose" },
+  { id:11, name:"The Darling Oyster Bar",     address:"513 King St",      cuisine:"Seafood",       rating:4.6, rc:2755, price:2, website:"https://thedarling.com/" },
+  { id:12, name:"Felix Cocktails et Cuisine", address:"550 King St",      cuisine:"French",        rating:4.5, rc:826,  price:2, website:"https://felixchs.com/" },
+  { id:13, name:"La Cave",                    address:"550 King St #150", cuisine:"French",        rating:4.3, rc:71,   price:3, website:"https://felixchs.com/" },
+  { id:14, name:"Bourbon N' Bubbles",         address:"570 King St",      cuisine:"American",      rating:4.4, rc:1112, price:3, website:"https://bourbonnbubbles.com/" },
+  { id:15, name:"Uncork Charleston",          address:"476 King St",      cuisine:"Wine Bar",      rating:4.8, rc:687,  price:2, website:"https://uncorkcharleston.com/" },
+  { id:16, name:"John King Grill",            address:"428 King St",      cuisine:"Bar & Grill",   rating:4.3, rc:2277, price:2, website:"https://www.johnkingbar.com/" },
+  { id:17, name:"The Belmont",                address:"511 King St",      cuisine:"Cocktail Bar",  rating:4.6, rc:402,  price:3, website:"https://www.thebelmontcharleston.com/" },
+  { id:18, name:"Burns Alley Tavern",         address:"354B King St",     cuisine:"Bar & Grill",   rating:4.5, rc:678,  price:1, website:"https://burnsalley.com/" },
+  { id:19, name:"Uptown Social",              address:"587 King St",      cuisine:"Bar & Grill",   rating:4.1, rc:1323, price:2, website:"https://www.uptownsocialchs.com/" },
+  { id:20, name:"Southbound",                 address:"72 Cannon St",     cuisine:"American",      rating:4.5, rc:580,  price:3, website:"https://www.southboundchs.com/" },
+];
+
+let reports = {};
+let modalId = null, selWait = null;
+const EXPIRE = 30 * 60 * 1000;
+const now = () => Date.now();
+
+function addReport(id, mins) {
+  if (!reports[id]) reports[id] = [];
+  reports[id] = reports[id].filter(r => now() - r.ts < EXPIRE);
+  reports[id].push({ mins, ts: now() });
+}
+function getWait(id) {
+  if (!reports[id]) return null;
+  const f = reports[id].filter(r => now() - r.ts < EXPIRE);
+  reports[id] = f;
+  if (!f.length) return null;
+  return Math.round(f.reduce((a, b) => a + b.mins, 0) / f.length);
+}
+function getFresh(id) {
+  if (!reports[id] || !reports[id].length) return null;
+  const f = reports[id].filter(r => now() - r.ts < EXPIRE);
+  if (!f.length) return null;
+  const m = Math.round((now() - Math.max(...f.map(r => r.ts))) / 60000);
+  return m === 0 ? 'just now' : `${m}m ago`;
+}
+function rCount(id) {
+  return reports[id] ? reports[id].filter(r => now() - r.ts < EXPIRE).length : 0;
+}
+
+function waitClass(w) {
+  if (w === null) return 'wait-none';
+  if (w === 0 || w < 15) return 'wait-green';
+  if (w < 30) return 'wait-amber';
+  return 'wait-red';
+}
+function waitPill(w) {
+  if (w === null) return '';
+  if (w === 0) return '<span class="pill pill-green"><span class="pill-dot"></span>No wait</span>';
+  if (w < 15) return '<span class="pill pill-green"><span class="pill-dot"></span>Short wait</span>';
+  if (w < 30) return '<span class="pill pill-amber"><span class="pill-dot"></span>Moderate</span>';
+  return '<span class="pill pill-red"><span class="pill-dot"></span>Busy</span>';
+}
+function priceStr(p) {
+  return '$'.repeat(p) + '<span style="opacity:0.25">' + '$'.repeat(4 - p) + '</span>';
+}
+function starsHTML(r) {
+  const full = Math.round(r);
+  return '★'.repeat(full) + '☆'.repeat(5 - full);
+}
+
+function onSlider() {
+  const v = +document.getElementById('maxWait').value;
+  document.getElementById('sliderVal').textContent = v >= 120 ? 'Any length' : v === 0 ? 'No wait only' : `Up to ${v} min`;
+  document.querySelectorAll('.qpill').forEach(p => p.classList.remove('active'));
+  render();
+}
+function setQuick(val, el) {
+  document.getElementById('maxWait').value = val;
+  document.getElementById('sliderVal').textContent = val >= 120 ? 'Any length' : val === 0 ? 'No wait only' : `Up to ${val} min`;
+  document.querySelectorAll('.qpill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function render() {
+  const q = document.getElementById('srch').value.toLowerCase();
+  const c = document.getElementById('cuis').value;
+  const maxW = +document.getElementById('maxWait').value;
+  const sort = document.getElementById('sortBy').value;
+
+  let list = RESTAURANTS.filter(r => {
+    if (q && !r.name.toLowerCase().includes(q) && !r.cuisine.toLowerCase().includes(q) && !r.address.toLowerCase().includes(q)) return false;
+    if (c && r.cuisine !== c) return false;
+    const w = getWait(r.id);
+    if (maxW < 120) {
+      if (w === null) return false;
+      if (w > maxW) return false;
+    }
+    return true;
+  });
+
+  if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+  else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+  else if (sort === 'wait_asc') list.sort((a, b) => (getWait(a.id) ?? 999) - (getWait(b.id) ?? 999));
+  else if (sort === 'wait_desc') list.sort((a, b) => (getWait(b.id) ?? -1) - (getWait(a.id) ?? -1));
+
+  document.getElementById('resCount').textContent = `${list.length} restaurant${list.length !== 1 ? 's' : ''}`;
+
+  const grid = document.getElementById('grid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6M11 8v6" opacity=".4"/></svg>
+      <p>No restaurants match your filters.<br>Try widening the wait time or clearing the search.</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(r => {
+    const w = getWait(r.id);
+    const wcls = waitClass(w);
+    const fresh = getFresh(r.id);
+    const cnt = rCount(r.id);
+    const barPct = w !== null ? Math.min(100, Math.round(w / 90 * 100)) : 0;
+    const barColor = w === null ? 'transparent' : w < 15 ? 'var(--green)' : w < 30 ? 'var(--amber)' : 'var(--red)';
+
+    return `<div class="card">
+      <div class="card-top">
+        <div class="card-info">
+          <div class="card-name">${r.name}</div>
+          <div class="card-sub">${r.cuisine} &nbsp;·&nbsp; ${r.address}</div>
+          <div class="card-meta">
+            ${waitPill(w)}
+            <span class="rating"><span class="star">★</span> ${r.rating} <span style="color:var(--text-faint)">(${r.rc.toLocaleString()})</span></span>
+            <span class="price-badge">${priceStr(r.price)}</span>
+          </div>
+        </div>
+        <div class="wait-badge">
+          <div class="wait-num ${wcls}">${w !== null ? w + '<span class="unit">m</span>' : '—'}</div>
+          <div class="wait-sub">${w !== null ? 'avg wait' : 'no data'}</div>
+        </div>
+      </div>
+      ${w !== null ? `<div class="wait-bar"><div class="wait-bar-fill" style="width:${barPct}%;background:${barColor}"></div></div>` : '<div style="margin-top:10px"></div>'}
+      <div class="card-footer">
+        <div class="report-info">
+          <span class="fresh-dot ${fresh ? 'fresh-dot-green' : 'fresh-dot-none'}"></span>
+          ${cnt > 0 ? `${cnt} report${cnt > 1 ? 's' : ''} · ${fresh}` : 'No reports yet'}
+        </div>
+        <div class="card-actions">
+          <a class="btn-website" href="${r.website}" target="_blank" rel="noopener">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Website
+          </a>
+          <button class="btn-report" onclick="openModal(${r.id})">+ Report</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openModal(id) {
+  modalId = id;
+  selWait = null;
+  const r = RESTAURANTS.find(x => x.id === id);
+  const opts = [
+    { l: 'No wait', v: 0 }, { l: '~10 min', v: 10 }, { l: '~20 min', v: 20 }, { l: '~30 min', v: 30 },
+    { l: '~45 min', v: 45 }, { l: '~1 hr', v: 60 }, { l: '1.5 hr', v: 90 }, { l: '2 hr+', v: 120 }
+  ];
+  document.getElementById('modalBox').innerHTML = `
+    <h3>${r.name}</h3>
+    <p class="modal-sub">${r.address} &nbsp;·&nbsp; How long is the current wait right now?</p>
+    <div class="wait-opts">
+      ${opts.map(o => `<button class="wait-opt" onclick="pickWait(${o.v},this)"><strong>${o.l}</strong></button>`).join('')}
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="submitReport()">Submit</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function pickWait(v, el) {
+  selWait = v;
+  document.querySelectorAll('.wait-opt').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function submitReport() {
+  if (selWait === null) { showToast('Please select a wait time first.'); return; }
+  addReport(modalId, selWait);
+  closeModal();
+  render();
+  showToast('Thanks! Your report helps everyone on King Street.');
+}
+function closeBg(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+render();
+setInterval(render, 60000);
+</script>
+</body>
+</html>
